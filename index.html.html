@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>English Catapult Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --sky:#0D1B2A;--sky2:#1A2F4A;--stone:#C9A86C;--stone-dark:#8B6914;
+  --red:#E63946;--blue:#457B9D;--green:#52B788;--yellow:#FFD60A;
+  --gold:#FFB703;--white:#F8F9FA;
+}
+body{font-family:'Nunito',sans-serif;background:var(--sky);color:var(--white);min-height:100vh;overflow-x:hidden}
+
+/* ── SETUP ── */
+#setup-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:linear-gradient(180deg,#0D1B2A 0%,#1A2F4A 60%,#2d4a6e 100%)}
+.logo{font-family:'Cinzel',serif;font-size:clamp(1.6rem,4.5vw,3rem);font-weight:900;color:var(--yellow);text-shadow:0 0 30px rgba(255,214,10,.5),3px 3px 0 var(--stone-dark);letter-spacing:2px;text-align:center;margin-bottom:6px}
+.logo-sub{font-family:'Cinzel',serif;font-size:clamp(.8rem,2vw,1.2rem);color:var(--stone);letter-spacing:4px;text-align:center;margin-bottom:28px}
+.setup-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px;width:100%;max-width:580px;backdrop-filter:blur(10px)}
+.setup-section{margin-bottom:22px}
+.setup-label{font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:2px;color:var(--stone);margin-bottom:10px;display:block}
+.mode-btns{display:flex;gap:10px}
+.mode-btn{flex:1;padding:12px;border:2px solid rgba(255,255,255,.2);border-radius:12px;background:transparent;color:var(--white);font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s}
+.mode-btn.active{border-color:var(--yellow);background:rgba(255,214,10,.15);color:var(--yellow)}
+textarea,input[type=text],input[type=number]{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:var(--white);font-family:'Nunito',sans-serif;font-size:.95rem;padding:10px 14px;resize:vertical;outline:none;transition:border .2s}
+textarea:focus,input:focus{border-color:var(--yellow)}
+textarea{min-height:90px}
+.teams-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.team-input-wrap{position:relative}
+.team-color-dot{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%}
+.team-input-wrap input{padding-left:30px}
+.timer-row{display:flex;align-items:center;gap:12px}
+.timer-row label{color:var(--stone);font-size:.9rem;white-space:nowrap}
+.start-btn{width:100%;padding:16px;background:linear-gradient(135deg,#FFD60A,#FFB703);border:none;border-radius:14px;color:#0D1B2A;font-family:'Cinzel',serif;font-size:1.1rem;font-weight:900;letter-spacing:2px;cursor:pointer;margin-top:8px;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(255,214,10,.35)}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,214,10,.5)}
+.sound-toggle{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:4px}
+.sound-toggle label{color:var(--stone);font-size:.85rem;cursor:pointer}
+.sound-toggle input{width:auto;cursor:pointer}
+
+/* ── INTRO SCREEN ── */
+#intro-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:linear-gradient(180deg,#0a1220 0%,#0D1B2A 40%,#1a2f44 100%);position:relative;overflow:hidden}
+#intro-screen .stars{position:absolute;inset:0;pointer-events:none}
+.intro-logo{font-family:'Cinzel',serif;font-size:clamp(1.4rem,4vw,2.6rem);font-weight:900;color:var(--yellow);text-shadow:0 0 30px rgba(255,214,10,.5),3px 3px 0 var(--stone-dark);letter-spacing:2px;text-align:center;margin-bottom:4px}
+.intro-logo-sub{font-family:'Cinzel',serif;font-size:clamp(.7rem,1.8vw,1rem);color:var(--stone);letter-spacing:4px;text-align:center;margin-bottom:24px}
+.intro-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,183,3,.25);border-radius:24px;padding:28px 24px;width:100%;max-width:640px;backdrop-filter:blur(12px);box-shadow:0 0 60px rgba(255,183,3,.1)}
+
+/* Sir William speech bubble */
+.william-wrap{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
+.william-avatar{font-size:3.8rem;flex-shrink:0;animation:avatarBob 2s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px rgba(255,183,3,.4))}
+.william-speech{flex:1}
+.william-name{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:3px;color:var(--gold);margin-bottom:8px}
+.william-bubble{background:rgba(255,183,3,.08);border:1px solid rgba(255,183,3,.3);border-radius:0 14px 14px 14px;padding:16px 18px;position:relative}
+.william-bubble::before{content:'';position:absolute;top:0;left:-10px;border:5px solid transparent;border-right-color:rgba(255,183,3,.3);border-top:0}
+.william-text{font-size:.92rem;line-height:1.7;color:var(--white);font-weight:600}
+.william-text em{color:var(--yellow);font-style:normal;font-weight:800}
+.william-sign{font-family:'Cinzel',serif;font-size:.85rem;color:var(--gold);text-align:right;margin-top:10px;font-style:italic}
+
+/* Grade selector */
+.grade-section{margin-bottom:18px}
+.grade-label{font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:2px;color:var(--stone);margin-bottom:10px;display:block}
+.grade-btns{display:flex;gap:8px;flex-wrap:wrap}
+.grade-btn{padding:9px 16px;border:2px solid rgba(255,255,255,.2);border-radius:10px;background:transparent;color:var(--white);font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.grade-btn.active{border-color:var(--gold);background:rgba(255,183,3,.15);color:var(--gold)}
+
+/* Topics chips */
+.topics-section{margin-bottom:20px}
+.topics-label{font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:2px;color:var(--stone);margin-bottom:10px;display:block}
+.topics-grid{display:flex;gap:8px;flex-wrap:wrap}
+.topic-chip{padding:7px 14px;border-radius:20px;font-size:.8rem;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.chip-vocab{background:rgba(82,183,136,.2);border:1px solid rgba(82,183,136,.4);color:#52B788}
+.chip-grammar{background:rgba(69,123,157,.2);border:1px solid rgba(69,123,157,.4);color:#6eb5db}
+.chip-reading{background:rgba(244,162,97,.2);border:1px solid rgba(244,162,97,.4);color:#F4A261}
+.chip-writing{background:rgba(131,56,236,.2);border:1px solid rgba(131,56,236,.4);color:#b47fec}
+.chip-speaking{background:rgba(230,57,70,.2);border:1px solid rgba(230,57,70,.4);color:#f07079}
+
+.proceed-btn{width:100%;padding:15px;background:linear-gradient(135deg,#FFD60A,#FFB703);border:none;border-radius:14px;color:#0D1B2A;font-family:'Cinzel',serif;font-size:1.05rem;font-weight:900;letter-spacing:2px;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(255,214,10,.35)}
+.proceed-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,214,10,.5)}
+
+/* grade info box that appears under grade selector */
+.grade-info{background:rgba(255,183,3,.07);border:1px solid rgba(255,183,3,.2);border-radius:10px;padding:10px 14px;font-size:.82rem;color:var(--stone);line-height:1.5;margin-top:10px;display:none}
+.grade-info.visible{display:block}
+
+/* ── GAME ── */
+#game-screen{display:none;flex-direction:column;min-height:100vh}
+
+/* scene */
+.scene{position:relative;height:240px;background:linear-gradient(180deg,#0D1B2A 0%,#1A3A5C 55%,#2d5a3a 100%);overflow:hidden;flex-shrink:0}
+.mountains{position:absolute;bottom:0;width:100%;height:160px}
+.castle-svg{position:absolute;bottom:0;right:60px;width:110px;height:130px}
+.cloud{position:absolute;border-radius:40px;background:rgba(255,255,255,.13);animation:floatCloud linear infinite}
+@keyframes floatCloud{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+#catapult-wrap{position:absolute;bottom:28px;left:55px;width:120px;height:100px}
+.catapult-base{position:absolute;bottom:0;left:0;width:120px;height:26px;background:linear-gradient(180deg,#8B6914,#5a3e0a);border-radius:6px;border:2px solid #a07820}
+.catapult-wheel{position:absolute;bottom:-6px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c9a86c,#5a3e0a);border:3px solid #8B6914}
+.wheel-l{left:12px}.wheel-r{right:12px}
+.catapult-arm{position:absolute;bottom:18px;left:55px;width:10px;height:72px;background:linear-gradient(180deg,#c9a86c,#8B6914);border-radius:5px;transform-origin:bottom center;transform:rotate(-20deg)}
+.catapult-cup{position:absolute;top:-6px;left:-14px;width:30px;height:14px;background:#5a3e0a;border-radius:50% 50% 0 0;border:2px solid #8B6914}
+#stone{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#aaa,#444);display:none;z-index:10;pointer-events:none}
+.trail{position:absolute;border-radius:50%;pointer-events:none;z-index:9;animation:fadeTrail .4s forwards}
+@keyframes fadeTrail{to{opacity:0;transform:scale(.1)}}
+
+/* HUD */
+.hud{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(0,0,0,.45);border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap;gap:6px}
+.player-tag{font-family:'Cinzel',serif;font-size:1rem;color:var(--yellow);font-weight:700}
+.score-tag{font-size:.8rem;color:var(--stone)}
+.timer-display{font-family:'Cinzel',serif;font-size:1.3rem;color:var(--red);font-weight:900;min-width:48px;text-align:center;animation:timerPulse 1s ease-in-out infinite alternate}
+@keyframes timerPulse{from{opacity:1}to{opacity:.5}}
+.hud-right{display:flex;align-items:center;gap:8px}
+.hud-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--stone);padding:5px 12px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.75rem}
+
+/* ── AVATAR MODAL ── */
+#avatar-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;padding:20px}
+.avatar-box{background:linear-gradient(135deg,#1A2F4A,#0D1B2A);border:2px solid var(--gold);border-radius:24px;padding:32px 28px;max-width:480px;width:100%;text-align:center;animation:avatarSlide .4s ease-out;position:relative;box-shadow:0 0 60px rgba(255,183,3,.25)}
+@keyframes avatarSlide{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.avatar-figure{font-size:5rem;margin-bottom:12px;animation:avatarBob 2s ease-in-out infinite alternate}
+@keyframes avatarBob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.avatar-name{font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:3px;color:var(--gold);margin-bottom:14px}
+.avatar-bubble{background:rgba(255,255,255,.07);border:1px solid rgba(255,183,3,.3);border-radius:16px;padding:18px 20px;margin-bottom:20px}
+.avatar-msg{font-size:1.05rem;line-height:1.6;color:var(--white);font-weight:600}
+.avatar-challenge-badge{display:inline-block;padding:6px 18px;border-radius:20px;font-family:'Cinzel',serif;font-size:.75rem;font-weight:700;letter-spacing:2px;margin-bottom:10px}
+.avatar-timer-note{font-size:.8rem;color:var(--stone);margin-top:6px}
+.avatar-continue-btn{padding:13px 40px;background:linear-gradient(135deg,var(--gold),var(--yellow));border:none;border-radius:50px;color:#0D1B2A;font-family:'Cinzel',serif;font-size:1rem;font-weight:900;letter-spacing:2px;cursor:pointer;transition:transform .1s;box-shadow:0 4px 16px rgba(255,183,3,.4)}
+.avatar-continue-btn:active{transform:scale(.95)}
+.avatar-scroll-decor{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:1.6rem}
+
+/* force bar */
+.force-section{padding:16px 14px 8px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.force-label{font-family:'Cinzel',serif;font-size:.95rem;letter-spacing:2px;color:var(--stone)}
+.bar-container{width:100%;max-width:600px;height:52px;border-radius:26px;overflow:hidden;border:3px solid rgba(255,255,255,.25);position:relative;box-shadow:0 0 20px rgba(0,0,0,.5)}
+.bar-zones{display:flex;width:100%;height:100%}
+.zone{display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:.6rem;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.85)}
+.zone-red{flex:3;background:linear-gradient(90deg,#c62828,#E63946)}
+.zone-blue{flex:2.2;background:linear-gradient(90deg,#1565c0,#457B9D)}
+.zone-yellow{flex:.28;background:linear-gradient(90deg,#f9a825,#FFD60A);position:relative}
+.zone-yellow::after{content:'⭐';font-size:.85rem;position:absolute}
+.zone-green{flex:2.2;background:linear-gradient(90deg,#2e7d32,#52B788)}
+.zone-red2{flex:3;background:linear-gradient(90deg,#E63946,#c62828)}
+#indicator{position:absolute;top:0;width:6px;height:100%;background:white;border-radius:3px;box-shadow:0 0 12px white,0 0 4px white;z-index:5}
+.launch-btn{padding:13px 44px;background:linear-gradient(135deg,var(--red),#b71c1c);border:none;border-radius:50px;color:white;font-family:'Cinzel',serif;font-size:1.05rem;font-weight:700;letter-spacing:2px;cursor:pointer;box-shadow:0 4px 18px rgba(230,57,70,.5);transition:transform .1s}
+.launch-btn:active{transform:scale(.95)}
+.launch-hint{font-size:.75rem;color:rgba(255,255,255,.4);margin-top:-4px}
+
+/* challenge panel */
+.challenge-section{display:none;padding:16px 14px;flex-direction:column;align-items:center;gap:12px}
+.zone-badge{padding:7px 22px;border-radius:50px;font-family:'Cinzel',serif;font-size:.85rem;font-weight:700;letter-spacing:2px}
+.challenge-card{width:100%;max-width:600px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:22px;text-align:center}
+.challenge-text{font-size:1.1rem;font-weight:700;line-height:1.55;color:var(--white)}
+.points-label{font-size:.82rem;color:var(--stone);margin-top:8px}
+.judge-btns{display:flex;gap:12px;width:100%;max-width:600px}
+.judge-btn{flex:1;padding:12px;border:none;border-radius:12px;font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:transform .1s}
+.judge-btn:active{transform:scale(.95)}
+.btn-correct{background:linear-gradient(135deg,#2e7d32,#52B788);color:white}
+.btn-wrong{background:linear-gradient(135deg,#b71c1c,#E63946);color:white}
+.btn-next{background:linear-gradient(135deg,var(--gold),var(--yellow));color:#0D1B2A}
+.next-wrap{display:none;width:100%;max-width:600px}
+
+/* ── ANSWER BOX ── */
+.answer-wrap{width:100%;max-width:600px;display:flex;flex-direction:column;gap:10px}
+.answer-label{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:2px;color:var(--stone)}
+.answer-textarea{width:100%;min-height:80px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.2);border-radius:14px;color:var(--white);font-family:'Nunito',sans-serif;font-size:1rem;font-weight:600;padding:14px 16px;resize:vertical;outline:none;transition:border .2s;line-height:1.5}
+.answer-textarea:focus{border-color:var(--gold)}
+.answer-textarea::placeholder{color:rgba(255,255,255,.3);font-weight:400}
+.answer-textarea:disabled{opacity:.5;cursor:not-allowed}
+.ai-submit-btn{width:100%;padding:13px;background:linear-gradient(135deg,#6a0dad,#9b30ff);border:none;border-radius:12px;color:white;font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:transform .1s;box-shadow:0 4px 16px rgba(106,13,173,.4)}
+.ai-submit-btn:active{transform:scale(.96)}
+.ai-submit-btn:disabled{opacity:.5;cursor:not-allowed}
+.ai-feedback{display:none;width:100%;max-width:600px;border-radius:14px;padding:16px 18px;animation:feedbackSlide .4s ease-out}
+@keyframes feedbackSlide{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+.ai-feedback.correct{background:rgba(82,183,136,.15);border:2px solid rgba(82,183,136,.4)}
+.ai-feedback.incorrect{background:rgba(230,57,70,.12);border:2px solid rgba(230,57,70,.35)}
+.ai-feedback.loading{background:rgba(255,183,3,.08);border:2px solid rgba(255,183,3,.25)}
+.feedback-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.feedback-icon{font-size:1.4rem}
+.feedback-verdict{font-family:'Cinzel',serif;font-size:.9rem;font-weight:700;letter-spacing:1px}
+.feedback-verdict.correct{color:#52B788}
+.feedback-verdict.incorrect{color:#E63946}
+.feedback-verdict.loading{color:var(--gold)}
+.feedback-explanation{font-size:.88rem;line-height:1.6;color:rgba(255,255,255,.85)}
+.feedback-correction{margin-top:8px;font-size:.85rem;color:var(--gold);font-style:italic;line-height:1.5}
+.rounds-btn{width:48px;height:48px;border:2px solid rgba(255,255,255,.2);border-radius:12px;background:transparent;color:var(--white);font-family:'Cinzel',serif;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .2s}
+.rounds-btn.active{border-color:var(--gold);background:rgba(255,183,3,.18);color:var(--gold);box-shadow:0 0 12px rgba(255,183,3,.3)}
+.manual-override{margin-top:4px;text-align:center}
+.manual-override-btn{background:none;border:none;color:rgba(255,255,255,.3);font-size:.75rem;cursor:pointer;text-decoration:underline;font-family:'Nunito',sans-serif}
+.manual-override-btn:hover{color:var(--stone)}
+
+/* scoreboard */
+.score-panel{padding:8px 14px 14px;overflow-x:auto}
+.score-table{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.score-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 14px;min-width:90px;text-align:center;transition:all .3s}
+.score-name{font-size:.75rem;color:var(--stone);font-weight:700;margin-bottom:2px;word-break:break-word}
+.score-pts{font-family:'Cinzel',serif;font-size:1.3rem;color:var(--yellow);font-weight:900}
+.score-card.active-player{border-color:var(--yellow);background:rgba(255,214,10,.1);transform:scale(1.05)}
+
+/* celebration modal */
+#celebration{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.celeb-title{font-family:'Cinzel',serif;font-size:clamp(1.6rem,5.5vw,3.2rem);font-weight:900;color:var(--yellow);text-shadow:0 0 30px rgba(255,214,10,.8);text-align:center;animation:pulse 1s ease-in-out infinite alternate}
+.celeb-sub{font-size:1rem;color:var(--stone);text-align:center;max-width:400px}
+.celeb-avatar{font-size:4rem;animation:avatarBob 1.5s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+.confetti-piece{position:fixed;width:10px;height:10px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* final screen */
+#final-screen{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:linear-gradient(180deg,#0D1B2A,#1A2F4A)}
+.final-title{font-family:'Cinzel',serif;font-size:clamp(1.6rem,4.5vw,2.8rem);font-weight:900;color:var(--yellow);text-align:center;margin-bottom:6px}
+.final-sub{color:var(--stone);margin-bottom:24px;letter-spacing:2px;font-family:'Cinzel',serif;font-size:.8rem}
+.final-avatar{font-size:4.5rem;margin-bottom:10px;animation:avatarBob 2s ease-in-out infinite alternate}
+.final-farewell{font-size:1rem;color:var(--stone);text-align:center;margin-bottom:20px;max-width:420px;font-style:italic}
+.final-list{width:100%;max-width:500px;display:flex;flex-direction:column;gap:8px}
+.final-entry{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 18px}
+.final-rank{font-family:'Cinzel',serif;font-size:1.4rem;min-width:34px;text-align:center}
+.final-name{flex:1;font-weight:700;font-size:.95rem}
+.final-pts{font-family:'Cinzel',serif;font-size:1.2rem;color:var(--yellow);font-weight:900}
+.rank-1{color:#FFD700}.rank-2{color:#C0C0C0}.rank-3{color:#CD7F32}
+.play-again-btn{margin-top:20px;padding:13px 44px;background:linear-gradient(135deg,var(--yellow),var(--gold));border:none;border-radius:50px;color:#0D1B2A;font-family:'Cinzel',serif;font-size:1rem;font-weight:900;cursor:pointer;letter-spacing:2px}
+
+/* zone flash */
+.zone-flash{position:fixed;inset:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+.zone-flash-text{font-family:'Cinzel',serif;font-size:clamp(1.8rem,7vw,3.5rem);font-weight:900;text-shadow:0 0 40px currentColor;animation:flashBounce .6s ease-out}
+@keyframes flashBounce{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* motivation ticker */
+#motive-bar{background:rgba(255,183,3,.1);border-top:1px solid rgba(255,183,3,.2);padding:5px 14px;font-size:.78rem;color:var(--gold);text-align:center;font-style:italic;min-height:26px;transition:opacity .5s}
+
+@media(max-width:480px){
+  .bar-container{height:44px}
+  .zone{font-size:.45rem}
+  .launch-btn{padding:11px 28px;font-size:.95rem}
+  .challenge-text{font-size:.95rem}
+  .avatar-figure{font-size:3.5rem}
+  .avatar-msg{font-size:.95rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ INTRO / SIR WILLIAM ══════════════ -->
+<div id="intro-screen">
+  <!-- Starfield -->
+  <canvas id="stars-canvas" class="stars"></canvas>
+
+  <div class="intro-logo">⚔️ English Catapult Challenge ⚔️</div>
+  <div class="intro-logo-sub">MEDIEVAL CLASSROOM BATTLE</div>
+
+  <div class="intro-card">
+
+    <!-- Sir William speech -->
+    <div class="william-wrap">
+      <div class="william-avatar">🧙‍♂️</div>
+      <div class="william-speech">
+        <div class="william-name">🛡️ SIR WILLIAM · GUARDIAN OF THE ENGLISH KINGDOM 🛡️</div>
+        <div class="william-bubble">
+          <div class="william-text">
+            <em>Welcome to the English Catapult Challenge!</em><br><br>
+            I am Sir William, the Guardian of the English Kingdom, and I will be your guide on this adventure.
+            In each challenge you will test your knowledge of
+            <em>vocabulary, grammar, reading, writing</em> and <em>oral expression</em>.<br><br>
+            Every launch of the catapult will take you to a new mission.
+            Read carefully, answer with confidence and earn points to <em>conquer the kingdom</em>.<br><br>
+            Are you ready?<br>
+            <em>Prepare the catapult... and let the challenge begin!</em>
+          </div>
+          <div class="william-sign">— Sir William, Guardian of the English Kingdom ⚔️</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grade selector -->
+    <div class="grade-section">
+      <span class="grade-label">🏫 SELECT YOUR GRADE LEVEL</span>
+      <div class="grade-btns">
+        <button class="grade-btn" onclick="selectGrade(this,'7th Grade – Secondary I')">7th Grade</button>
+        <button class="grade-btn active" onclick="selectGrade(this,'8th Grade – Secondary II (First Cycle)')">8th Grade</button>
+        <button class="grade-btn" onclick="selectGrade(this,'9th Grade – Secondary III')">9th Grade</button>
+        <button class="grade-btn" onclick="selectGrade(this,'10th Grade – Secondary IV')">10th Grade</button>
+        <button class="grade-btn" onclick="selectGrade(this,'11th Grade – Secondary V')">11th Grade</button>
+      </div>
+      <div class="grade-info visible" id="grade-info">
+        📖 <strong>8th Grade — First Cycle:</strong> Vocabulary expansion, simple present &amp; past tense, everyday topics, basic reading comprehension and guided oral expression.
+      </div>
+    </div>
+
+    <!-- Topics -->
+    <div class="topics-section">
+      <span class="topics-label">📚 TOPICS WE WILL PRACTICE TODAY</span>
+      <div class="topics-grid">
+        <div class="topic-chip chip-vocab">📖 Vocabulary</div>
+        <div class="topic-chip chip-grammar">✍️ Grammar</div>
+        <div class="topic-chip chip-reading">📄 Reading</div>
+        <div class="topic-chip chip-writing">🖊️ Writing</div>
+        <div class="topic-chip chip-speaking">🎤 Speaking</div>
+      </div>
+    </div>
+
+    <button class="proceed-btn" onclick="goToSetup()">⚔️ ENTER THE KINGDOM ⚔️</button>
+    <div style="display:flex;gap:10px;margin-top:12px;justify-content:center">
+      <button onclick="replaySirWilliam()" style="background:rgba(255,183,3,.15);border:1px solid rgba(255,183,3,.35);color:var(--gold);padding:8px 18px;border-radius:10px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700">🔊 Listen again</button>
+      <button onclick="toggleIntroVoice(this)" id="intro-voice-btn" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:var(--stone);padding:8px 18px;border-radius:10px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700">🔇 Mute voice</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SETUP ══════════════ -->
+<div id="setup-screen" style="display:none">
+  <div class="logo">⚔️ English Catapult Challenge ⚔️</div>
+  <div class="logo-sub">MEDIEVAL CLASSROOM BATTLE</div>
+  <div class="setup-card">
+
+    <!-- Grade level selector -->
+    <div class="setup-section">
+      <span class="setup-label">🏫 GRADE LEVEL</span>
+      <select id="setup-grade" onchange="updateSetupGrade()" style="width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:var(--white);font-family:'Nunito',sans-serif;font-size:.95rem;padding:10px 14px;outline:none;cursor:pointer">
+        <option value="7th Grade – Secondary I">7th Grade – Secondary I</option>
+        <option value="8th Grade – Secondary II (First Cycle)" selected>8th Grade – Secondary II (First Cycle)</option>
+        <option value="9th Grade – Secondary III">9th Grade – Secondary III</option>
+        <option value="10th Grade – Secondary IV">10th Grade – Secondary IV</option>
+        <option value="11th Grade – Secondary V">11th Grade – Secondary V</option>
+      </select>
+      <div id="setup-grade-info" style="margin-top:8px;background:rgba(255,183,3,.07);border:1px solid rgba(255,183,3,.2);border-radius:10px;padding:10px 14px;font-size:.82rem;color:var(--stone);line-height:1.5">
+        📖 <strong>8th Grade — First Cycle:</strong> Vocabulary expansion, simple present &amp; past tense, everyday topics, basic reading comprehension and guided oral expression.
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <span class="setup-label">GAME MODE</span>
+      <div class="mode-btns">
+        <button class="mode-btn active" id="btn-individual" onclick="setMode('individual')">👤 Individual</button>
+        <button class="mode-btn" id="btn-teams" onclick="setMode('teams')">🛡️ Teams</button>
+      </div>
+    </div>
+    <div class="setup-section" id="individual-section">
+      <span class="setup-label">PLAYER NAMES (one per line)</span>
+      <textarea id="players-input" placeholder="Alice&#10;Bob&#10;Carlos&#10;Diana"></textarea>
+    </div>
+    <div class="setup-section" id="teams-section" style="display:none">
+      <span class="setup-label">TEAM NAMES</span>
+      <div class="teams-grid" id="teams-grid"></div>
+    </div>
+    <div class="setup-section">
+      <span class="setup-label">🔄 ROUNDS PER PLAYER</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="rounds-btn active" onclick="selectRounds(this,1)">1</button>
+        <button class="rounds-btn" onclick="selectRounds(this,2)">2</button>
+        <button class="rounds-btn" onclick="selectRounds(this,3)">3</button>
+        <button class="rounds-btn" onclick="selectRounds(this,4)">4</button>
+        <button class="rounds-btn" onclick="selectRounds(this,5)">5</button>
+      </div>
+      <div style="font-size:.78rem;color:var(--stone);margin-top:6px" id="rounds-info">Each player will take <strong style="color:var(--gold)">1 turn</strong> in this game.</div>
+    </div>
+    <div class="setup-section">
+      <span class="setup-label">ANSWER TIMER (seconds, 0 = no limit)</span>
+      <div class="timer-row">
+        <input type="number" id="timer-input" value="30" min="0" max="300" style="width:90px"/>
+        <label>seconds per challenge</label>
+      </div>
+    </div>
+    <div class="sound-toggle setup-section" style="margin-bottom:0">
+      <input type="checkbox" id="sound-on" checked/>
+      <label for="sound-on">🔊 Enable sound effects</label>
+    </div>
+    <button class="start-btn" onclick="startGame()">⚔️ START BATTLE! ⚔️</button>
+  </div>
+</div>
+
+<!-- ══════════════ GAME ══════════════ -->
+<div id="game-screen">
+  <div class="hud">
+    <div>
+      <div class="player-tag" id="hud-player">Player</div>
+      <div class="score-tag" id="hud-turn">Turn 1</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+      <div class="timer-display" id="timer-display" style="display:none">30</div>
+      <div id="hud-grade" style="font-family:'Cinzel',serif;font-size:.65rem;color:var(--gold);letter-spacing:1px;text-align:center;opacity:.8"></div>
+    </div>
+    <div class="hud-right">
+      <button class="hud-btn" onclick="toggleMute()">🔊</button>
+      <button class="hud-btn" onclick="endGame()">End Game</button>
+    </div>
+  </div>
+
+  <!-- Scene -->
+  <div class="scene" id="scene">
+    <svg class="mountains" viewBox="0 0 1200 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="0,160 120,40 240,160" fill="#1a3a2a"/>
+      <polygon points="100,160 280,20 460,160" fill="#1e4030"/>
+      <polygon points="350,160 500,50 650,160" fill="#1a3a2a"/>
+      <polygon points="580,160 750,30 920,160" fill="#1e4030"/>
+      <polygon points="800,160 980,60 1160,160" fill="#1a3a2a"/>
+      <polygon points="1050,160 1200,40 1200,160" fill="#162e1e"/>
+      <rect x="0" y="140" width="1200" height="20" fill="#2d5a3a"/>
+    </svg>
+    <svg class="castle-svg" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="50" width="100" height="90" fill="#3a3030" rx="2"/>
+      <rect x="20" y="30" width="25" height="50" fill="#4a3838"/>
+      <rect x="75" y="30" width="25" height="50" fill="#4a3838"/>
+      <rect x="15" y="22" width="8" height="12" fill="#4a3838"/>
+      <rect x="27" y="22" width="8" height="12" fill="#4a3838"/>
+      <rect x="39" y="22" width="8" height="12" fill="#4a3838"/>
+      <rect x="72" y="22" width="8" height="12" fill="#4a3838"/>
+      <rect x="84" y="22" width="8" height="12" fill="#4a3838"/>
+      <rect x="96" y="22" width="8" height="12" fill="#4a3838"/>
+      <rect x="48" y="70" width="24" height="30" fill="#1a1515" rx="2"/>
+      <rect x="10" y="50" width="100" height="4" fill="#5a4848"/>
+      <line x1="60" y1="10" x2="60" y2="30" stroke="#c62828" stroke-width="3"/>
+      <polygon points="60,2 70,12 60,10 50,12" fill="#c62828"/>
+    </svg>
+    <div class="cloud" style="width:140px;height:38px;top:18px;animation-duration:22s;animation-delay:-5s"></div>
+    <div class="cloud" style="width:90px;height:26px;top:42px;animation-duration:30s;animation-delay:-14s;opacity:.1"></div>
+    <div class="cloud" style="width:110px;height:30px;top:12px;animation-duration:18s;animation-delay:-8s;opacity:.08"></div>
+    <div id="catapult-wrap">
+      <div class="catapult-arm" id="catapult-arm"><div class="catapult-cup"></div></div>
+      <div class="catapult-base"></div>
+      <div class="catapult-wheel wheel-l"></div>
+      <div class="catapult-wheel wheel-r"></div>
+    </div>
+    <div id="stone"></div>
+  </div>
+
+  <!-- Motivation ticker -->
+  <div id="motive-bar"></div>
+
+  <!-- Force bar -->
+  <div class="force-section" id="force-section">
+    <div class="force-label">🎯 STOP THE INDICATOR TO LAUNCH!</div>
+    <div class="bar-container" id="bar-container">
+      <div class="bar-zones">
+        <div class="zone zone-red">HARD</div>
+        <div class="zone zone-blue">MED</div>
+        <div class="zone zone-yellow" style="flex:.28"></div>
+        <div class="zone zone-green">EASY</div>
+        <div class="zone zone-red2">HARD</div>
+      </div>
+      <div id="indicator"></div>
+    </div>
+    <button class="launch-btn" id="launch-btn" onclick="launch()">🪨 LAUNCH! 🪨</button>
+    <div class="launch-hint">or press SPACE</div>
+  </div>
+
+  <!-- Challenge -->
+  <div class="challenge-section" id="challenge-section">
+    <div class="zone-badge" id="zone-badge">EASY CHALLENGE</div>
+    <div class="challenge-card">
+      <div class="challenge-text" id="challenge-text"></div>
+      <div class="points-label" id="points-label"></div>
+    </div>
+
+    <!-- Answer box -->
+    <div class="answer-wrap" id="answer-wrap">
+      <span class="answer-label">✍️ WRITE YOUR ANSWER HERE</span>
+      <textarea class="answer-textarea" id="answer-input" placeholder="Type your answer in English..."></textarea>
+      <button class="ai-submit-btn" id="ai-submit-btn" onclick="submitAnswer()">🤖 CHECK MY ANSWER WITH AI</button>
+      <div class="manual-override">
+        <button class="manual-override-btn" onclick="showManualJudge()">Teacher override: mark manually</button>
+      </div>
+    </div>
+
+    <!-- AI Feedback -->
+    <div class="ai-feedback" id="ai-feedback">
+      <div class="feedback-header">
+        <span class="feedback-icon" id="feedback-icon">⏳</span>
+        <span class="feedback-verdict" id="feedback-verdict">Checking your answer...</span>
+      </div>
+      <div class="feedback-explanation" id="feedback-explanation"></div>
+      <div class="feedback-correction" id="feedback-correction"></div>
+    </div>
+
+    <!-- Manual judge (hidden by default, shown as override) -->
+    <div class="judge-btns" id="judge-btns" style="display:none">
+      <button class="judge-btn btn-correct" onclick="judge(true)">✅ CORRECT</button>
+      <button class="judge-btn btn-wrong" onclick="judge(false)">❌ INCORRECT</button>
+    </div>
+
+    <div class="next-wrap" id="next-wrap">
+      <button class="judge-btn btn-next" onclick="nextTurn()">⚔️ NEXT PLAYER ⚔️</button>
+    </div>
+  </div>
+
+  <!-- Score panel -->
+  <div class="score-panel">
+    <div class="score-table" id="score-table"></div>
+  </div>
+</div>
+
+<!-- ══════════════ AVATAR MODAL ══════════════ -->
+<div id="avatar-modal">
+  <div class="avatar-box">
+    <div class="avatar-scroll-decor">📜</div>
+    <div class="avatar-figure" id="avatar-figure">🧙</div>
+    <div class="avatar-name">⚔️ SIR LEXINGTON · GUARDIAN OF THE KINGDOM ⚔️</div>
+    <div id="avatar-challenge-badge-wrap"></div>
+    <div class="avatar-bubble">
+      <div class="avatar-msg" id="avatar-msg">Welcome, brave warrior!</div>
+      <div class="avatar-timer-note" id="avatar-timer-note"></div>
+    </div>
+    <button class="avatar-continue-btn" id="avatar-continue-btn" onclick="closeAvatar()">⚔️ I AM READY! ⚔️</button>
+  </div>
+</div>
+
+<!-- ══════════════ CELEBRATION ══════════════ -->
+<div id="celebration">
+  <div class="celeb-avatar">🏆</div>
+  <div class="celeb-title" id="celeb-title">🎯 PERFECT SHOT! 🎯</div>
+  <div class="celeb-sub" id="celeb-sub">+2 POINTS! YOU'RE UNSTOPPABLE!</div>
+  <button class="play-again-btn" style="margin-top:10px" onclick="closeCelebration()">⚔️ NEXT PLAYER ⚔️</button>
+</div>
+
+<!-- ══════════════ FINAL ══════════════ -->
+<div id="final-screen">
+  <div class="final-avatar">🧙</div>
+  <div class="final-title">🏆 BATTLE COMPLETE! 🏆</div>
+  <div class="final-sub">FINAL RANKINGS</div>
+  <div class="final-farewell" id="final-farewell">"The kingdom honours every brave warrior who dared to speak English today. Until we meet again, champions!"</div>
+  <div class="final-list" id="final-list"></div>
+  <button class="play-again-btn" onclick="resetGame()">⚔️ PLAY AGAIN ⚔️</button>
+</div>
+
+<!-- Zone flash -->
+<div class="zone-flash" id="zone-flash"><span class="zone-flash-text" id="zone-flash-text"></span></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+const CHALLENGES={
+  easy:[
+    "Name 3 COLORS in English.",
+    "Name 3 ANIMALS in English.",
+    "Name 3 BODY PARTS in English.",
+    "Name 3 FRUITS in English.",
+    "Name 3 SCHOOL SUPPLIES in English.",
+  ],
+  medium:[
+    'Make a sentence using the word "CAN".',
+    'Translate into English: "Me gusta escuchar música".',
+    'Answer in English: "What do you do on weekends?"',
+    'Make a sentence using the word "BECAUSE".',
+    'Translate: "Ella es muy inteligente y amable".',
+  ],
+  hard:[
+    "Speak for 30 seconds about your FAVORITE HOBBY in English.",
+    "Describe a family member using at least 4 ADJECTIVES in English.",
+    'Make a sentence in PAST TENSE using the verb "GO".',
+    "Explain your DAILY ROUTINE in English.",
+    "CRITICAL THINKING — Vacations: Describe your ideal vacation. Then answer: Why is rest important for students? How does traveling help you learn? What would you do differently on your next trip?",
+    "CRITICAL THINKING — Environment: If you could spend your vacation helping the environment, what would you do and why? Use at least 3 reasons in English.",
+    "CRITICAL THINKING — Choices: Would you prefer a beach vacation or a mountain trip? Give at least 3 arguments to support your choice in English.",
+  ]
+};
+
+const AVATAR_MSGS={
+  welcome:[
+    "Warriors of the realm, sharpen your minds and prepare your catapults! The English battle begins NOW!",
+    "Brave knights, the castle of knowledge awaits your conquest! Show the kingdom your English power!",
+    "Soldiers of learning, today you fight with words, not swords! Let the challenge begin!",
+  ],
+  easy:[
+    "Knight! A simple quest awaits you. Your vocabulary is your shield — use it wisely!",
+    "Warrior, this is your moment to shine! Answer quickly and earn your glory!",
+    "The castle gates open for those who know their words. Prove your knowledge!",
+  ],
+  medium:[
+    "Brave soldier! This challenge requires skill and thought. Read carefully before you answer!",
+    "Knight, the kingdom needs your English grammar skills. Think before you speak!",
+    "Prepare your mind, warrior! A medium challenge tests the true language champion!",
+  ],
+  hard:[
+    "Legendary knight! Only the bravest dare face this challenge. Show us your English mastery!",
+    "Warrior, this is the ultimate test! Speak with confidence — the whole kingdom is watching!",
+    "The hardest challenges bring the greatest glory! Defend the castle with your English!",
+  ],
+  perfect:[
+    "INCREDIBLE! A perfect shot! The stars themselves bow before your precision, champion!",
+    "BY THE SWORD OF EXCALIBUR! No one has ever aimed so true! You are the chosen one!",
+    "LEGENDARY! The kingdom erupts in celebration! Your name shall be written in the Book of Champions!",
+  ],
+  correct:[
+    "EXCELLENT! Your English is a mighty weapon! The kingdom cheers for you!",
+    "BRILLIANT! You have conquered this challenge! The castle flag flies in your honour!",
+    "MAGNIFICENT! Your knowledge protects the realm! Well done, brave warrior!",
+  ],
+  incorrect:[
+    "Fear not, brave knight! Every hero stumbles before they triumph. The next challenge is yours!",
+    "The battle is not lost! Learn from this moment and return stronger, warrior!",
+    "Courage! Even great champions fall sometimes. Rise up and fight again!",
+  ],
+  turn:[
+    "A new warrior steps forward! The catapult awaits your command!",
+    "Next champion, your moment of glory has arrived! Launch with precision!",
+    "Prepare yourself! The English kingdom needs its next hero!",
+    "The crowd roars as our next challenger approaches the catapult!",
+  ],
+  farewell:[
+    "The battle is complete! Every warrior here has shown incredible bravery. The kingdom is proud of you all!",
+    "Champions, today you have proven that English is the most powerful weapon in the realm! Until next time!",
+    "The tournament ends, but your English journey continues! Keep learning, brave warriors!",
+  ],
+};
+
+const MOTIVATION=[
+  "Excellent work! 🌟","Keep going, warrior! ⚔️","The kingdom believes in you! 🏰",
+  "Only brave students reach the castle! 🛡️","Amazing English! 🎯","One more challenge! 💪",
+  "Victory is near! 🏆","You're doing great! ✨","Your knowledge is your greatest weapon! 📚",
+  "Defend the castle with your English! 🗡️","Rise, champion! The realm needs you! 👑",
+  "Every word brings you closer to glory! 🌠","Speak with confidence! 🔥","The kingdom cheers for you! 🎉",
+];
+
+const TEAM_COLORS=["#E63946","#457B9D","#52B788","#FFD60A","#A8DADC","#F4A261","#8338EC","#FB5607"];
+
+// ══════════════════════════════════════════════════════
+//  TEXT-TO-SPEECH ENGINE (Web Speech API)
+// ══════════════════════════════════════════════════════
+let ttsEnabled=true, ttsVoice=null, ttsReady=false;
+
+function initTTS(){
+  if(!('speechSynthesis' in window)) return;
+  function pickVoice(){
+    const voices=speechSynthesis.getVoices();
+    if(!voices.length) return;
+    // Prefer a deep English male voice for the medieval knight feel
+    const preferred=['Google UK English Male','Microsoft George','Daniel','Alex','en-GB','en-US'];
+    for(const p of preferred){
+      const v=voices.find(v=>v.name.includes(p)||v.lang===p);
+      if(v){ttsVoice=v;break;}
+    }
+    if(!ttsVoice) ttsVoice=voices.find(v=>v.lang.startsWith('en'))||voices[0];
+    ttsReady=true;
+  }
+  pickVoice();
+  speechSynthesis.onvoiceschanged=pickVoice;
+}
+initTTS();
+
+function speak(text, rate=0.88, pitch=0.85){
+  if(!ttsEnabled||!ttsReady||!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  // Strip emojis for cleaner TTS
+  const clean=text.replace(/[\u{1F000}-\u{1FFFF}]|[\u2600-\u27FF]|[⚔️🛡️🏰🎯🧙‍♂️📜🌟💪🏆✨📚🗡️👑🌠🔥🎉🪨⭐🥇🥈🥉🎤🖊️📄✍️📖]/gu,'').replace(/\s+/g,' ').trim();
+  const utt=new SpeechSynthesisUtterance(clean);
+  if(ttsVoice) utt.voice=ttsVoice;
+  utt.rate=rate; utt.pitch=pitch; utt.volume=1;
+  speechSynthesis.speak(utt);
+}
+
+function stopSpeech(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+// ══════════════════════════════════════════════════════
+//  AUDIO ENGINE (Web Audio API — no external files needed)
+// ══════════════════════════════════════════════════════
+let audioCtx=null, soundEnabled=true, bgGain=null, bgOscNodes=[];
+
+function getCtx(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq,type,dur,vol=0.18,delay=0){
+  if(!soundEnabled) return;
+  try{
+    const c=getCtx(), o=c.createOscillator(), g=c.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,c.currentTime+delay);
+    g.gain.setValueAtTime(0,c.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol,c.currentTime+delay+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+delay+dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(c.currentTime+delay); o.stop(c.currentTime+delay+dur+0.05);
+  }catch(e){}
+}
+
+function playChord(freqs,type,dur,vol=0.12){
+  freqs.forEach((f,i)=>playTone(f,type,dur,vol,i*0.05));
+}
+
+const SFX={
+  scroll:()=>{
+    playTone(660,'sine',.15,.12);
+    playTone(880,'sine',.15,.1,.12);
+    playTone(1100,'sine',.2,.08,.22);
+  },
+  launch:()=>{
+    if(!soundEnabled) return;
+    try{
+      const c=getCtx(), buf=c.createBuffer(1,c.sampleRate*.25,c.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/d.length*8);
+      const src=c.createBufferSource(), g=c.createGain();
+      src.buffer=buf; g.gain.setValueAtTime(.35,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);
+      src.connect(g); g.connect(c.destination); src.start();
+    }catch(e){}
+  },
+  impact:()=>{
+    if(!soundEnabled) return;
+    try{
+      const c=getCtx(), buf=c.createBuffer(1,c.sampleRate*.3,c.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2)*.8;
+      const src=c.createBufferSource(), g=c.createGain();
+      src.buffer=buf; g.gain.setValueAtTime(.4,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.3);
+      src.connect(g); g.connect(c.destination); src.start();
+    }catch(e){}
+  },
+  fanfare:()=>{
+    const notes=[523,659,784,1047];
+    notes.forEach((f,i)=>playTone(f,'square',.25,.15,i*.14));
+    setTimeout(()=>playChord([523,659,784],'square',.4,.12),notes.length*140+50);
+  },
+  trumpets:()=>{
+    [392,494,587,392,494,587,784].forEach((f,i)=>playTone(f,'sawtooth',.18,.1,i*.12));
+  },
+  bell:()=>{
+    playTone(1047,'sine',.6,.1);
+    playTone(1319,'sine',.4,.06,.05);
+  },
+  applause:()=>{
+    if(!soundEnabled) return;
+    try{
+      const c=getCtx();
+      for(let b=0;b<8;b++){
+        const buf=c.createBuffer(1,c.sampleRate*.05,c.sampleRate), d=buf.getChannelData(0);
+        for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*.6*Math.sin(i/d.length*Math.PI);
+        const src=c.createBufferSource(), g=c.createGain();
+        src.buffer=buf; g.gain.setValueAtTime(.2+Math.random()*.15,c.currentTime);
+        src.connect(g); g.connect(c.destination); src.start(c.currentTime+b*.07);
+      }
+    }catch(e){}
+  },
+  error:()=>{
+    playTone(300,'sawtooth',.12,.1);
+    playTone(220,'sawtooth',.2,.08,.15);
+  },
+  drumRoll:()=>{
+    if(!soundEnabled) return;
+    for(let i=0;i<20;i++){
+      const delay=i*.06;
+      try{
+        const c=getCtx(), buf=c.createBuffer(1,c.sampleRate*.04,c.sampleRate), d=buf.getChannelData(0);
+        for(let j=0;j<d.length;j++) d[j]=(Math.random()*2-1)*Math.exp(-j/d.length*6)*.5;
+        const src=c.createBufferSource(), g=c.createGain();
+        src.buffer=buf; g.gain.value=.15;
+        src.connect(g); g.connect(c.destination); src.start(c.currentTime+delay);
+      }catch(e){}
+    }
+  },
+  victory:()=>{
+    const melody=[523,659,784,659,784,1047];
+    melody.forEach((f,i)=>playTone(f,'square',.3,.14,i*.18));
+    setTimeout(()=>playChord([523,659,784,1047],'square',.6,.15),melody.length*180+100);
+  },
+  turnChange:()=>{
+    playTone(523,'triangle',.2,.12);
+    playTone(659,'triangle',.2,.1,.15);
+  },
+};
+
+// background ambient (soft medieval drone)
+function startBgMusic(){
+  if(!soundEnabled) return;
+  try{
+    const c=getCtx();
+    bgGain=c.createGain(); bgGain.gain.value=0.04;
+    bgGain.connect(c.destination);
+    const freqs=[130.81,164.81,196,130.81];
+    bgOscNodes=freqs.map(f=>{
+      const o=c.createOscillator();
+      o.type='sine'; o.frequency.value=f;
+      o.connect(bgGain); o.start(); return o;
+    });
+    // slow LFO wobble
+    const lfo=c.createOscillator(), lfoG=c.createGain();
+    lfo.frequency.value=0.12; lfoG.gain.value=0.015;
+    lfo.connect(lfoG); lfoG.connect(bgGain.gain); lfo.start();
+  }catch(e){}
+}
+function stopBgMusic(){
+  bgOscNodes.forEach(o=>{try{o.stop()}catch(e){}});
+  bgOscNodes=[];
+}
+
+let muted=false;
+function toggleMute(){
+  muted=!muted; soundEnabled=!muted; ttsEnabled=!muted;
+  document.querySelector('.hud-right button').textContent=muted?'🔇':'🔊';
+  if(bgGain) bgGain.gain.value=muted?0:.04;
+  if(muted) stopSpeech();
+}
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let players=[], currentIdx=0, gameMode='individual', timerSeconds=30, roundsPerPlayer=1, currentRound=1;
+let countdownInterval=null, animFrame=null;
+let pos=0, dir=1, launched=false;
+let burstTimer=0, burstFrames=0, burstSpeed=0, burstDir=0;
+const BASE_SPEED=7, BURST_MIN=10, BURST_MAX=18;
+let avatarCallback=null;
+let motiveInterval=null;
+
+// ══════════════════════════════════════════════════════
+//  SETUP
+// ══════════════════════════════════════════════════════
+function setMode(m){
+  gameMode=m;
+  document.getElementById('btn-individual').classList.toggle('active',m==='individual');
+  document.getElementById('btn-teams').classList.toggle('active',m==='teams');
+  document.getElementById('individual-section').style.display=m==='individual'?'block':'none';
+  document.getElementById('teams-section').style.display=m==='teams'?'block':'none';
+}
+
+(function buildTeams(){
+  const g=document.getElementById('teams-grid');
+  for(let i=0;i<8;i++){
+    const w=document.createElement('div'); w.className='team-input-wrap';
+    const dot=document.createElement('div'); dot.className='team-color-dot'; dot.style.background=TEAM_COLORS[i];
+    const inp=document.createElement('input'); inp.type='text'; inp.placeholder=`Team ${i+1}`; inp.id=`team-${i}`;
+    w.appendChild(dot); w.appendChild(inp); g.appendChild(w);
+  }
+})();
+
+function startGame(){
+  soundEnabled=document.getElementById('sound-on').checked;
+  ttsEnabled=soundEnabled;
+  // Read final grade from setup dropdown (may differ from intro selection)
+  selectedGrade=document.getElementById('setup-grade').value;
+  timerSeconds=parseInt(document.getElementById('timer-input').value)||0;
+  if(gameMode==='individual'){
+    const raw=document.getElementById('players-input').value.trim();
+    const names=raw.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(!names.length){alert('Please enter at least one player name.');return;}
+    // Expand: each player appears roundsPerPlayer times in sequence
+    const base=names.map(n=>({name:n,score:0}));
+    players=[];
+    for(let r=0;r<roundsPerPlayer;r++) base.forEach(p=>players.push({name:p.name,score:p.score,_base:p}));
+    // Keep scores shared across rounds via _base reference
+  } else {
+    const names=[];
+    for(let i=0;i<8;i++){const v=document.getElementById(`team-${i}`).value.trim(); if(v) names.push(v);}
+    if(!names.length){alert('Please enter at least one team name.');return;}
+    const base=names.map(n=>({name:n,score:0}));
+    players=[];
+    for(let r=0;r<roundsPerPlayer;r++) base.forEach(p=>players.push({name:p.name,score:p.score,_base:p}));
+  }
+  currentIdx=0;
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('game-screen').style.display='flex';
+  // show grade in HUD
+  document.getElementById('hud-grade').textContent='🏫 '+selectedGrade;
+  document.getElementById('hud-turn').textContent=`Turn ${currentIdx+1} of ${players.length}`;
+  startBgMusic();
+  SFX.trumpets();
+  renderScoreTable();
+  startMotiveTicker();
+
+  // Show welcome avatar with grade context
+  showAvatar(
+    rand(AVATAR_MSGS.welcome)+` — ${selectedGrade}, prepare your catapults!`,
+    null, null,
+    ()=>startTurn()
+  );
+}
+
+// ══════════════════════════════════════════════════════
+//  AVATAR
+// ══════════════════════════════════════════════════════
+function showAvatar(msg, badgeText, badgeColor, onClose){
+  avatarCallback=onClose||null;
+  document.getElementById('avatar-msg').textContent=msg;
+  const bw=document.getElementById('avatar-challenge-badge-wrap');
+  if(badgeText){
+    bw.innerHTML=`<div class="avatar-challenge-badge" style="background:${badgeColor};color:white;margin-bottom:12px">${badgeText}</div>`;
+  } else { bw.innerHTML=''; }
+  const tn=document.getElementById('avatar-timer-note');
+  tn.textContent=timerSeconds>0?`⏱ You have ${timerSeconds} seconds to answer.`:'';
+  document.getElementById('avatar-modal').style.display='flex';
+  SFX.scroll();
+  // Speak after a short delay so the scroll SFX finishes first
+  setTimeout(()=>speak(msg),350);
+}
+
+function closeAvatar(){
+  stopSpeech();
+  document.getElementById('avatar-modal').style.display='none';
+  if(avatarCallback){ const cb=avatarCallback; avatarCallback=null; cb(); }
+}
+
+// ══════════════════════════════════════════════════════
+//  MOTIVATION TICKER
+// ══════════════════════════════════════════════════════
+function startMotiveTicker(){
+  const el=document.getElementById('motive-bar');
+  let idx=Math.floor(Math.random()*MOTIVATION.length);
+  el.textContent=MOTIVATION[idx];
+  motiveInterval=setInterval(()=>{
+    el.style.opacity='0';
+    setTimeout(()=>{
+      idx=(idx+1)%MOTIVATION.length;
+      el.textContent=MOTIVATION[idx];
+      el.style.opacity='1';
+    },500);
+  },5000);
+}
+
+// ══════════════════════════════════════════════════════
+//  TURNS
+// ══════════════════════════════════════════════════════
+function startTurn(){
+  launched=false;
+  document.getElementById('force-section').style.display='flex';
+  document.getElementById('challenge-section').style.display='none';
+  document.getElementById('next-wrap').style.display='none';
+  document.getElementById('judge-btns').style.display='flex';
+  document.getElementById('stone').style.display='none';
+  document.getElementById('catapult-arm').style.transform='rotate(-20deg)';
+
+  const p=players[currentIdx];
+  const basePlayers=roundsPerPlayer>1 ? players.length/roundsPerPlayer : players.length;
+  const roundNum=Math.floor(currentIdx/basePlayers)+1;
+  const turnInRound=(currentIdx%basePlayers)+1;
+  document.getElementById('hud-player').textContent=`⚔️ ${p.name}`;
+  document.getElementById('hud-turn').textContent=roundsPerPlayer>1
+    ? `Round ${roundNum}/${roundsPerPlayer} · Turn ${turnInRound}`
+    : `Turn ${currentIdx+1} of ${players.length}`;
+  renderScoreTable();
+  startIndicator();
+}
+
+function nextTurn(){
+  currentIdx++;
+  if(currentIdx>=players.length){endGame();return;}
+  SFX.bell();
+  showAvatar(
+    rand(AVATAR_MSGS.turn),
+    null, null,
+    ()=>startTurn()
+  );
+}
+
+// ══════════════════════════════════════════════════════
+//  INDICATOR
+// ══════════════════════════════════════════════════════
+function startIndicator(){
+  const bar=document.getElementById('bar-container');
+  const ind=document.getElementById('indicator');
+  const maxPos=bar.offsetWidth-6;
+  pos=0; dir=1; burstTimer=randInt(25,40); burstFrames=0;
+  if(animFrame) cancelAnimationFrame(animFrame);
+
+  function step(){
+    if(launched) return;
+    if(burstFrames>0){
+      pos+=burstDir*burstSpeed; burstFrames--;
+      if(burstFrames===0) burstTimer=randInt(25,40);
+    } else {
+      pos+=dir*BASE_SPEED; burstTimer--;
+      if(burstTimer<=0){
+        burstFrames=randInt(4,12);
+        burstSpeed=Math.random()*(BURST_MAX-BURST_MIN)+BURST_MIN;
+        burstDir=Math.random()<.45?-dir:dir;
+      }
+    }
+    if(pos<0){pos=0;dir=1;burstDir=1;}
+    if(pos>maxPos){pos=maxPos;dir=-1;burstDir=-1;}
+    ind.style.left=pos+'px';
+    animFrame=requestAnimationFrame(step);
+  }
+  animFrame=requestAnimationFrame(step);
+}
+
+// ══════════════════════════════════════════════════════
+//  LAUNCH
+// ══════════════════════════════════════════════════════
+function launch(){
+  if(launched) return;
+  launched=true;
+  cancelAnimationFrame(animFrame);
+  const bar=document.getElementById('bar-container');
+  const zone=getZone(pos,bar.offsetWidth);
+  SFX.launch();
+  animateCatapult(zone);
+}
+
+function getZone(p,w){
+  const total=3+2.2+0.28+2.2+3;
+  const px=p/w*total;
+  if(px<3) return'red';
+  if(px<3+2.2) return'blue';
+  if(px<3+2.2+0.28) return'yellow';
+  if(px<3+2.2+0.28+2.2) return'green';
+  return'red';
+}
+
+function animateCatapult(zone){
+  const arm=document.getElementById('catapult-arm');
+  const stone=document.getElementById('stone');
+  const scene=document.getElementById('scene');
+  const sceneRect=scene.getBoundingClientRect();
+  const catWrap=document.getElementById('catapult-wrap');
+  const catRect=catWrap.getBoundingClientRect();
+
+  let angle=-20, stoneReleased=false;
+  let sx=catRect.left-sceneRect.left+60, sy=catRect.top-sceneRect.top+10;
+  stone.style.left=sx+'px'; stone.style.top=sy+'px'; stone.style.display='block';
+
+  function swingStep(){
+    if(angle<70){
+      angle+=8;
+      arm.style.transform=`rotate(${angle}deg)`;
+      if(!stoneReleased){
+        const tipX=catRect.left-sceneRect.left+55+72*Math.sin(angle*Math.PI/180);
+        const tipY=catRect.top-sceneRect.top+20-72*Math.cos(angle*Math.PI/180);
+        stone.style.left=tipX+'px'; stone.style.top=tipY+'px';
+        if(angle>30){stoneReleased=true; sx=tipX; sy=tipY; launchStone(zone,sx,sy,sceneRect);}
+      }
+      requestAnimationFrame(swingStep);
+    }
+  }
+  requestAnimationFrame(swingStep);
+}
+
+function launchStone(zone,sx,sy,sceneRect){
+  const stone=document.getElementById('stone');
+  const params={yellow:{vx:14,vy:-18,g:.55},green:{vx:9,vy:-14,g:.45},blue:{vx:11,vy:-16,g:.5},red:{vx:7,vy:-20,g:.6}}[zone];
+  let x=sx, y=sy, vx=params.vx, vy=params.vy, g=params.g, t=0;
+
+  function flyStep(){
+    vy+=g; x+=vx; y+=vy;
+    stone.style.left=x+'px'; stone.style.top=y+'px';
+    if(t%3===0){
+      const tr=document.createElement('div');
+      tr.className='trail';
+      tr.style.cssText=`left:${x+5}px;top:${y+5}px;width:8px;height:8px;background:rgba(255,200,100,.6)`;
+      document.getElementById('scene').appendChild(tr);
+      setTimeout(()=>tr.remove(),400);
+    }
+    t++;
+    if(y<sceneRect.height-30 && x<sceneRect.width){
+      requestAnimationFrame(flyStep);
+    } else {
+      stone.style.display='none';
+      SFX.impact();
+      showZoneResult(zone);
+    }
+  }
+  requestAnimationFrame(flyStep);
+}
+
+// ══════════════════════════════════════════════════════
+//  ZONE RESULT
+// ══════════════════════════════════════════════════════
+function showZoneResult(zone){
+  document.getElementById('force-section').style.display='none';
+
+  if(zone==='yellow'){
+    players[currentIdx].score+=2;
+    renderScoreTable();
+    flashZone('🎯 PERFECT SHOT! +2 PTS 🎯','#FFD60A');
+    SFX.fanfare();
+    launchConfetti();
+    document.getElementById('celeb-title').textContent='🎯 PERFECT SHOT! 🎯';
+    document.getElementById('celeb-sub').textContent=rand(AVATAR_MSGS.perfect)+` — +2 POINTS for ${players[currentIdx].name}!`;
+    setTimeout(()=>{document.getElementById('celebration').style.display='flex';},700);
+    return;
+  }
+
+  const map={
+    green:{label:'🟢 EASY CHALLENGE',color:'#52B788',pts:1,key:'easy',avatarMsgs:AVATAR_MSGS.easy},
+    blue:{label:'🔵 MEDIUM CHALLENGE',color:'#457B9D',pts:2,key:'medium',avatarMsgs:AVATAR_MSGS.medium},
+    red:{label:'🔴 HARD CHALLENGE',color:'#E63946',pts:3,key:'hard',avatarMsgs:AVATAR_MSGS.hard},
+  };
+  const info=map[zone];
+  const challenge=rand(CHALLENGES[info.key]);
+
+  flashZone(info.label, info.color);
+  window._currentPts=info.pts;
+  window._currentChallenge=challenge;
+  window._currentZoneInfo=info;
+
+  // Show avatar guide before challenge
+  showAvatar(
+    rand(info.avatarMsgs),
+    info.label, info.color,
+    ()=>revealChallenge(info, challenge)
+  );
+}
+
+function revealChallenge(info, challenge){
+  const badge=document.getElementById('zone-badge');
+  badge.textContent=info.label;
+  badge.style.background=info.color; badge.style.color='white';
+  document.getElementById('challenge-text').textContent=challenge;
+  document.getElementById('points-label').textContent=`✅ Correct = +${info.pts} point${info.pts>1?'s':''}`;
+
+  // Reset answer area
+  const inp=document.getElementById('answer-input');
+  inp.value=''; inp.disabled=false;
+  document.getElementById('ai-submit-btn').disabled=false;
+  document.getElementById('ai-submit-btn').textContent='🤖 CHECK MY ANSWER WITH AI';
+  document.getElementById('ai-feedback').style.display='none';
+  document.getElementById('ai-feedback').className='ai-feedback';
+  document.getElementById('feedback-explanation').textContent='';
+  document.getElementById('feedback-correction').textContent='';
+  document.getElementById('answer-wrap').style.display='flex';
+  document.getElementById('judge-btns').style.display='none';
+  document.getElementById('next-wrap').style.display='none';
+
+  document.getElementById('challenge-section').style.display='flex';
+  if(timerSeconds>0) startCountdown(timerSeconds);
+  // Speak the challenge text automatically
+  setTimeout(()=>speak(challenge, 0.88, 0.85), 300);
+  // Focus the answer box after speech starts
+  setTimeout(()=>inp.focus(),200);
+}
+
+// ══════════════════════════════════════════════════════
+//  AI AUTO-JUDGE (Claude API)
+// ══════════════════════════════════════════════════════
+async function submitAnswer(){
+  const answer=document.getElementById('answer-input').value.trim();
+  if(!answer){ document.getElementById('answer-input').focus(); return; }
+
+  stopCountdown();
+  const btn=document.getElementById('ai-submit-btn');
+  btn.disabled=true; btn.textContent='⏳ Checking...';
+  document.getElementById('answer-input').disabled=true;
+
+  // Show loading state
+  const fb=document.getElementById('ai-feedback');
+  fb.style.display='block'; fb.className='ai-feedback loading';
+  document.getElementById('feedback-icon').textContent='⏳';
+  document.getElementById('feedback-verdict').textContent='Sir William is evaluating your answer...';
+  document.getElementById('feedback-verdict').className='feedback-verdict loading';
+  document.getElementById('feedback-explanation').textContent='';
+  document.getElementById('feedback-correction').textContent='';
+
+  const challenge=window._currentChallenge||'';
+  const pts=window._currentPts||1;
+  const zoneLabel=window._currentZoneInfo?.label||'Challenge';
+
+  const prompt=`You are an English teacher evaluating a secondary school student's (${selectedGrade}) written answer.
+
+CHALLENGE (${zoneLabel}): "${challenge}"
+STUDENT'S ANSWER: "${answer}"
+
+Evaluate strictly but fairly. Consider:
+- For vocabulary tasks (name 3 things): at least 2 out of 3 correct = CORRECT
+- For translation tasks: the meaning must be conveyed correctly, minor spelling errors are acceptable
+- For sentence creation tasks: the grammar structure must be used correctly
+- For speaking/description tasks judged by written response: award credit for meaningful content even if imperfect
+- For CRITICAL THINKING tasks: the student must express at least one clear idea or opinion with a reason. Partial credit thinking = CORRECT if an effort is made to answer the reflective questions
+
+Respond ONLY with a JSON object (no markdown, no extra text):
+{
+  "correct": true or false,
+  "verdict": "one short sentence verdict in English (max 10 words)",
+  "explanation": "2-3 sentences explaining why correct or incorrect, in friendly encouraging English",
+  "correction": "if incorrect, write the correct answer or an example of a correct answer. If correct, write empty string"
+}`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:400,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const raw=data.content?.map(c=>c.text||'').join('')||'';
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const result=JSON.parse(clean);
+    showAIFeedback(result);
+  } catch(e){
+    // Fallback to manual if API fails
+    fb.style.display='none';
+    document.getElementById('answer-input').disabled=false;
+    btn.disabled=false; btn.textContent='🤖 CHECK MY ANSWER WITH AI';
+    showManualJudge();
+  }
+}
+
+function showAIFeedback(result){
+  const correct=result.correct===true;
+  const fb=document.getElementById('ai-feedback');
+  fb.style.display='block';
+  fb.className='ai-feedback '+(correct?'correct':'incorrect');
+  document.getElementById('feedback-icon').textContent=correct?'✅':'❌';
+  document.getElementById('feedback-verdict').textContent=result.verdict||'';
+  document.getElementById('feedback-verdict').className='feedback-verdict '+(correct?'correct':'incorrect');
+  document.getElementById('feedback-explanation').textContent=result.explanation||'';
+  const corrEl=document.getElementById('feedback-correction');
+  corrEl.textContent=result.correction?`💡 Correct answer: ${result.correction}`:'';
+
+  // Speak the feedback
+  speak((correct?'Excellent! ':'Not quite. ')+result.explanation, 0.9, 0.85);
+
+  // Auto-judge with AI result
+  judge(correct, true);
+}
+
+function showManualJudge(){
+  document.getElementById('answer-wrap').style.display='none';
+  document.getElementById('ai-feedback').style.display='none';
+  document.getElementById('judge-btns').style.display='flex';
+}
+
+// ══════════════════════════════════════════════════════
+//  JUDGE
+// ══════════════════════════════════════════════════════
+function judge(correct, fromAI=false){
+  stopCountdown();
+  // Hide answer & judge areas
+  document.getElementById('answer-wrap').style.display='none';
+  document.getElementById('judge-btns').style.display='none';
+
+  if(correct){
+    players[currentIdx].score+=window._currentPts||0;
+    renderScoreTable();
+    flashZone('✅ CORRECT! +'+(window._currentPts||0)+' pts','#52B788');
+    SFX.applause();
+    if(!fromAI){
+      showAvatar(rand(AVATAR_MSGS.correct), null, null, ()=>{
+        document.getElementById('next-wrap').style.display='flex';
+      });
+    } else {
+      document.getElementById('next-wrap').style.display='flex';
+    }
+  } else {
+    flashZone('❌ INCORRECT!','#E63946');
+    SFX.error();
+    if(!fromAI){
+      showAvatar(rand(AVATAR_MSGS.incorrect), null, null, ()=>{
+        document.getElementById('next-wrap').style.display='flex';
+      });
+    } else {
+      document.getElementById('next-wrap').style.display='flex';
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════════════════════
+function startCountdown(s){
+  const el=document.getElementById('timer-display');
+  el.style.display='block'; el.textContent=s;
+  let rem=s;
+  if(rem<=10) SFX.drumRoll();
+  countdownInterval=setInterval(()=>{
+    rem--; el.textContent=rem;
+    if(rem===10) SFX.drumRoll();
+    if(rem<=0){stopCountdown(); flashZone("⏰ TIME'S UP!",'#E63946'); judge(false);}
+  },1000);
+}
+function stopCountdown(){
+  clearInterval(countdownInterval); countdownInterval=null;
+  document.getElementById('timer-display').style.display='none';
+}
+
+// ══════════════════════════════════════════════════════
+//  CELEBRATION (Perfect shot)
+// ══════════════════════════════════════════════════════
+function closeCelebration(){
+  document.getElementById('celebration').style.display='none';
+  nextTurn();
+}
+
+function launchConfetti(){
+  const colors=['#FFD60A','#E63946','#52B788','#457B9D','#F4A261','#8338EC'];
+  for(let i=0;i<90;i++){
+    const c=document.createElement('div'); c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[i%colors.length]};border-radius:${Math.random()>.5?'50%':'2px'};width:${6+Math.random()*10}px;height:${6+Math.random()*10}px;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*.7}s`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),(4+Math.random()*2)*1000);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  SCORE TABLE
+// ══════════════════════════════════════════════════════
+function renderScoreTable(){
+  // Consolidate scores by unique name
+  const totals={};
+  players.forEach(p=>{ totals[p.name]=(totals[p.name]||0)+p.score; });
+  const names=Object.keys(totals);
+  const activePlayer=players[currentIdx]?.name;
+
+  const t=document.getElementById('score-table'); t.innerHTML='';
+  names.forEach((name,i)=>{
+    const card=document.createElement('div');
+    card.className='score-card'+(name===activePlayer?' active-player':'');
+    card.innerHTML=`<div class="score-name">${name}</div><div class="score-pts">${totals[name]}</div>`;
+    if(gameMode==='teams') card.querySelector('.score-name').style.color=TEAM_COLORS[i%TEAM_COLORS.length];
+    t.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  FLASH OVERLAY
+// ══════════════════════════════════════════════════════
+function flashZone(text,color){
+  const el=document.getElementById('zone-flash'), txt=document.getElementById('zone-flash-text');
+  txt.textContent=text; txt.style.color=color;
+  el.style.opacity='1';
+  setTimeout(()=>el.style.opacity='0',1200);
+}
+
+// ══════════════════════════════════════════════════════
+//  END GAME
+// ══════════════════════════════════════════════════════
+function endGame(){
+  stopCountdown(); cancelAnimationFrame(animFrame);
+  clearInterval(motiveInterval);
+  document.getElementById('game-screen').style.display='none';
+  stopBgMusic(); SFX.victory();
+  launchConfetti();
+
+  // Consolidate scores by unique player name
+  const totals={};
+  const colorIdx={};
+  players.forEach((p,i)=>{
+    if(!(p.name in totals)){ totals[p.name]=0; colorIdx[p.name]=Object.keys(totals).length-1; }
+    totals[p.name]+=p.score;
+  });
+  const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+  const medals=['🥇','🥈','🥉'];
+  const list=document.getElementById('final-list'); list.innerHTML='';
+  sorted.forEach(([name,score],i)=>{
+    const entry=document.createElement('div'); entry.className='final-entry';
+    entry.innerHTML=`<span class="final-rank ${i<3?'rank-'+(i+1):''}">${i<3?medals[i]:'#'+(i+1)}</span><span class="final-name">${name}</span><span class="final-pts">${score} pts</span>`;
+    if(gameMode==='teams') entry.querySelector('.final-name').style.color=TEAM_COLORS[(colorIdx[name]||0)%TEAM_COLORS.length];
+    list.appendChild(entry);
+  });
+  document.getElementById('final-farewell').textContent=`"${rand(AVATAR_MSGS.farewell)}"`;
+  document.getElementById('final-screen').style.display='flex';
+}
+
+function resetGame(){
+  document.getElementById('final-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='flex';
+  players=[]; currentIdx=0;
+}
+
+// ══════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function randInt(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+
+// ══════════════════════════════════════════════════════
+//  INTRO SCREEN
+// ══════════════════════════════════════════════════════
+const GRADE_INFO={
+  '7th Grade – Secondary I':'📖 <strong>7th Grade — Secondary I:</strong> Basic vocabulary, greetings, numbers, colors, classroom objects and simple present tense.',
+  '8th Grade – Secondary II (First Cycle)':'📖 <strong>8th Grade — First Cycle:</strong> Vocabulary expansion, simple present &amp; past tense, everyday topics, basic reading comprehension and guided oral expression.',
+  '9th Grade – Secondary III':'📖 <strong>9th Grade — Secondary III:</strong> Descriptive and narrative language, past &amp; future tenses, reading comprehension and structured speaking tasks.',
+  '10th Grade – Secondary IV':'📖 <strong>10th Grade — Secondary IV:</strong> Advanced vocabulary, conditionals, opinion essays, reading strategies and fluent oral production.',
+  '11th Grade – Secondary V':'📖 <strong>11th Grade — Secondary V:</strong> Academic vocabulary, complex grammar, argumentative writing, extended reading and formal oral presentations.',
+};
+
+let selectedGrade='8th Grade – Secondary II (First Cycle)';
+
+function selectGrade(btn, grade){
+  document.querySelectorAll('.grade-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedGrade=grade;
+  const info=document.getElementById('grade-info');
+  info.innerHTML=GRADE_INFO[grade]||'';
+  info.classList.add('visible');
+}
+
+function selectRounds(btn, n){
+  roundsPerPlayer=n;
+  document.querySelectorAll('.rounds-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('rounds-info').innerHTML=`Each player will take <strong style="color:var(--gold)">${n} turn${n>1?'s':''}</strong> in this game.`;
+}
+
+function updateSetupGrade(){
+  const sel=document.getElementById('setup-grade');
+  selectedGrade=sel.value;
+  const info=document.getElementById('setup-grade-info');
+  info.innerHTML=GRADE_INFO[selectedGrade]||'';
+}
+
+function goToSetup(){
+  stopSpeech();
+  SFX.scroll();
+  // Sync intro grade selector → setup dropdown
+  const setupSel=document.getElementById('setup-grade');
+  if(setupSel) setupSel.value=selectedGrade;
+  updateSetupGrade();
+  document.getElementById('intro-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='flex';
+}
+
+function replaySirWilliam(){
+  speak(SIR_WILLIAM_TEXT, 0.85, 0.8);
+}
+
+function toggleIntroVoice(btn){
+  ttsEnabled=!ttsEnabled;
+  if(!ttsEnabled){ stopSpeech(); btn.textContent='🔊 Unmute voice'; btn.style.color='var(--gold)'; }
+  else { btn.textContent='🔇 Mute voice'; btn.style.color='var(--stone)'; replaySirWilliam(); }
+}
+
+// Auto-speak Sir William's intro — browsers require a user gesture first.
+// We show a "tap to enter" overlay that unlocks audio, then auto-plays.
+const SIR_WILLIAM_TEXT="Welcome to the English Catapult Challenge! I am Sir William, the Guardian of the English Kingdom, and I will be your guide on this adventure. In each challenge you will test your knowledge of vocabulary, grammar, reading, writing and oral expression. Every launch of the catapult will take you to a new mission. Read carefully, answer with confidence and earn points to conquer the kingdom. Are you ready? Prepare the catapult... and let the challenge begin!";
+
+window.addEventListener('load',()=>{
+  // Inject the click-to-start overlay
+  const overlay=document.createElement('div');
+  overlay.id='audio-unlock';
+  overlay.style.cssText=`position:fixed;inset:0;z-index:9999;background:rgba(13,27,42,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;backdrop-filter:blur(6px)`;
+  overlay.innerHTML=`
+    <div style="font-size:4rem;animation:avatarBob 1.5s ease-in-out infinite alternate">🧙‍♂️</div>
+    <div style="font-family:'Cinzel',serif;font-size:clamp(1.1rem,3vw,1.8rem);color:#FFD60A;text-align:center;text-shadow:0 0 20px rgba(255,214,10,.5);letter-spacing:2px">⚔️ ENGLISH CATAPULT CHALLENGE ⚔️</div>
+    <div style="font-family:'Cinzel',serif;font-size:clamp(.8rem,2vw,1rem);color:#C9A86C;letter-spacing:3px;text-align:center">TAP ANYWHERE TO BEGIN</div>
+    <div style="width:60px;height:3px;background:linear-gradient(90deg,transparent,#FFD60A,transparent);border-radius:2px;animation:pulse 1.2s ease-in-out infinite alternate"></div>
+  `;
+  document.body.appendChild(overlay);
+
+  function unlockAndPlay(){
+    overlay.remove();
+    // Unlock Web Audio
+    try{ getCtx(); }catch(e){}
+    // Unlock TTS — must call speechSynthesis inside the user gesture
+    if('speechSynthesis' in window){
+      const silent=new SpeechSynthesisUtterance('');
+      silent.volume=0;
+      speechSynthesis.speak(silent);
+      speechSynthesis.cancel();
+    }
+    // Give voices a moment to be ready, then speak
+    setTimeout(()=>speak(SIR_WILLIAM_TEXT, 0.85, 0.8), 400);
+  }
+
+  overlay.addEventListener('click', unlockAndPlay, {once:true});
+  overlay.addEventListener('touchend', unlockAndPlay, {once:true});
+});
+
+// ── Starfield canvas ──
+(function initStars(){
+  const canvas=document.getElementById('stars-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  let stars=[];
+  function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;stars=Array.from({length:120},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.4+.3,a:Math.random(),da:(Math.random()*.008+.002)*(Math.random()>.5?1:-1)}));}
+  resize();
+  window.addEventListener('resize',resize);
+  function drawStars(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s=>{
+      s.a+=s.da;
+      if(s.a>1||s.a<0) s.da*=-1;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,220,${s.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+})();
+
+// ══════════════════════════════════════════════════════
+//  KEYBOARD
+// ══════════════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){
+    const focused=document.activeElement;
+    if(focused&&(focused.tagName==='TEXTAREA'||focused.tagName==='INPUT')) return;
+    e.preventDefault();
+    const modal=document.getElementById('avatar-modal');
+    if(modal.style.display==='flex'){closeAvatar();return;}
+    if(!launched) launch();
+  }
+  // Ctrl+Enter or Cmd+Enter to submit answer
+  if((e.ctrlKey||e.metaKey)&&e.code==='Enter'){
+    const btn=document.getElementById('ai-submit-btn');
+    if(btn&&!btn.disabled&&document.getElementById('challenge-section').style.display!=='none'){
+      submitAnswer();
+    }
+  }
+});
+</script>
+</body>
+</html>
